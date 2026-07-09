@@ -15,6 +15,14 @@ USB debugging enabled:
 The grant persists across reboots until the app is uninstalled. Until it is granted, the
 app shows setup instructions instead of the log view.
 
+### Android 15 consent prompt
+
+On Android 15 (API 35) and later, the ADB grant alone is not sufficient: the first time the
+app reads logs, the system shows an additional prompt — *"Allow this app to access all device
+logs?"* — with **Allow one-time access** / **Don't allow**. Tap **Allow one-time access** to
+start streaming. This is enforced by the OS per session, so the prompt can reappear on a later
+launch.
+
 ## Build
 
     ./gradlew assembleDebug

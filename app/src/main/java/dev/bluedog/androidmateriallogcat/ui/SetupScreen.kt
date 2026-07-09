@@ -56,6 +56,12 @@ fun SetupScreen(packageName: String, onRecheck: () -> Unit) {
                 "After running it, tap Re-check.",
             style = MaterialTheme.typography.bodySmall,
         )
+        Text(
+            "On Android 15 and later, the first time logs are read the system shows one " +
+                "more prompt — \"Allow this app to access all device logs?\". Tap " +
+                "\"Allow one-time access\" to start streaming.",
+            style = MaterialTheme.typography.bodySmall,
+        )
         Button(onClick = onRecheck) { Text("Re-check permission") }
     }
 }
