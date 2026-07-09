@@ -23,3 +23,7 @@ app shows setup instructions instead of the log view.
 
     ./gradlew testDebugUnitTest            # JVM unit tests
     ./gradlew connectedDebugAndroidTest    # instrumented tests (device/emulator)
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 blueDog Consulting, LLC.

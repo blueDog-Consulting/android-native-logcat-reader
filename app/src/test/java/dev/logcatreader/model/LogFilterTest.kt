@@ -1,3 +1,6 @@
+// Copyright (c) 2026 blueDog Consulting, LLC.
+// SPDX-License-Identifier: MIT
+
 package dev.logcatreader.model
 
 import org.junit.Assert.assertFalse
