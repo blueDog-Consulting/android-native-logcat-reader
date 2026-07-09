@@ -1,0 +1,75 @@
+package dev.logcatreader.ui
+
+import app.cash.turbine.test
+import dev.logcatreader.data.AppInfo
+import dev.logcatreader.data.LogcatSource
+import dev.logcatreader.data.PackageResolver
+import dev.logcatreader.model.LogLevel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class LogViewModelTest {
+    @Before fun setUp() = Dispatchers.setMain(kotlinx.coroutines.test.StandardTestDispatcher())
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    private val lines = listOf(
+        "09-08 12:00:00.000  100  100 I TagA: alpha",
+        "09-08 12:00:00.001  100  100 E TagA: beta error",
+        "09-08 12:00:00.002  200  200 D TagB: gamma",
+    )
+
+    private val fakeSource = object : LogcatSource {
+        override fun logLines(): Flow<String> = lines.asFlow()
+    }
+    private val fakeResolver = object : PackageResolver {
+        override suspend fun resolve(pid: Int): AppInfo? =
+            AppInfo(pid, "proc$pid", "App $pid")
+    }
+
+    @Test fun collects_and_exposes_all_entries_by_default() = runTest {
+        val vm = LogViewModel(fakeSource, fakeResolver)
+        vm.start()
+        vm.uiState.test {
+            var state = awaitItem()
+            while (state.entries.size < 3) state = awaitItem()
+            assertEquals(3, state.entries.size)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test fun error_level_filter_narrows_entries() = runTest {
+        val vm = LogViewModel(fakeSource, fakeResolver)
+        vm.start()
+        vm.uiState.test {
+            while (awaitItem().entries.size < 3) { /* drain until buffered */ }
+            vm.setFilter(dev.logcatreader.model.LogFilter(minLevel = LogLevel.ERROR))
+            var state = awaitItem()
+            while (state.filter.minLevel != LogLevel.ERROR) state = awaitItem()
+            assertEquals(1, state.entries.size)
+            assertEquals(LogLevel.ERROR, state.entries.first().level)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test fun clear_empties_entries() = runTest {
+        val vm = LogViewModel(fakeSource, fakeResolver)
+        vm.start()
+        vm.uiState.test {
+            while (awaitItem().entries.size < 3) { /* drain */ }
+            vm.clear()
+            var state = awaitItem()
+            while (state.entries.isNotEmpty()) state = awaitItem()
+            assertTrue(state.entries.isEmpty())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+}
