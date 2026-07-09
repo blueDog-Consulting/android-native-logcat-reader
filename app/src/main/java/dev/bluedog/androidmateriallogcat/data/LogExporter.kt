@@ -12,6 +12,8 @@ import java.io.File
 class LogExporter(private val context: Context) {
     fun export(entries: List<LogEntry>): Uri {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        // Keep only the latest export; prune any files left from previous shares.
+        dir.listFiles()?.forEach { it.delete() }
         val file = File(dir, "logcat_${System.currentTimeMillis()}.txt")
         file.writeText(entries.joinToString("\n") { it.raw })
         return FileProvider.getUriForFile(

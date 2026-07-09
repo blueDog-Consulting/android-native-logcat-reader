@@ -9,8 +9,10 @@ import dev.bluedog.androidmateriallogcat.data.LogcatSource
 import dev.bluedog.androidmateriallogcat.data.PackageResolver
 import dev.bluedog.androidmateriallogcat.model.LogLevel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -20,8 +22,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LogViewModelTest {
-    @Before fun setUp() = Dispatchers.setMain(kotlinx.coroutines.test.StandardTestDispatcher())
+    // Share one scheduler between Main and runTest so runTest advances the ViewModel's
+    // coroutines (including the sample() throttle's virtual delay).
+    private val dispatcher = StandardTestDispatcher()
+
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
 
     private val lines = listOf(
@@ -38,7 +45,7 @@ class LogViewModelTest {
             AppInfo(pid, "proc$pid", "App $pid")
     }
 
-    @Test fun collects_and_exposes_all_entries_by_default() = runTest {
+    @Test fun collects_and_exposes_all_entries_by_default() = runTest(dispatcher) {
         val vm = LogViewModel(fakeSource, fakeResolver)
         vm.start()
         vm.uiState.test {
@@ -49,7 +56,7 @@ class LogViewModelTest {
         }
     }
 
-    @Test fun error_level_filter_narrows_entries() = runTest {
+    @Test fun error_level_filter_narrows_entries() = runTest(dispatcher) {
         val vm = LogViewModel(fakeSource, fakeResolver)
         vm.start()
         vm.uiState.test {
@@ -63,7 +70,7 @@ class LogViewModelTest {
         }
     }
 
-    @Test fun clear_empties_entries() = runTest {
+    @Test fun clear_empties_entries() = runTest(dispatcher) {
         val vm = LogViewModel(fakeSource, fakeResolver)
         vm.start()
         vm.uiState.test {

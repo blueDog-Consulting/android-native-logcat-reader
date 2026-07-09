@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bluedog.androidmateriallogcat.data.ContextPermissionChecker
 import dev.bluedog.androidmateriallogcat.data.LogExporter
 import dev.bluedog.androidmateriallogcat.data.ProcPackageResolver
@@ -36,7 +37,10 @@ class MainActivity : ComponentActivity() {
                         onRecheck = { granted = checker.hasReadLogs() },
                     )
                 } else {
-                    val viewModel = remember {
+                    // viewModel {} scopes the instance to the Activity's ViewModelStore, so it
+                    // survives configuration changes and is cleared (cancelling viewModelScope,
+                    // which stops the logcat process) exactly once when the Activity finishes.
+                    val viewModel = viewModel {
                         LogViewModel(
                             source = ProcessLogcatSource(),
                             resolver = ProcPackageResolver(applicationContext.packageManager),

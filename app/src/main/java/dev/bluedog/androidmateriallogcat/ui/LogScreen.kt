@@ -3,8 +3,10 @@
 
 package dev.bluedog.androidmateriallogcat.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -15,12 +17,16 @@ import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.bluedog.androidmateriallogcat.model.LogEntry
 
@@ -59,7 +65,32 @@ fun LogScreen(viewModel: LogViewModel, onExport: (List<LogEntry>) -> Unit) {
                 processes = state.processes,
                 onFilterChange = viewModel::setFilter,
             )
-            LogList(entries = state.entries, autoScroll = state.autoScroll)
+            if (state.entries.isEmpty()) {
+                EmptyMessage(
+                    hasAnyLogs = state.totalCount > 0,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            } else {
+                LogList(entries = state.entries, autoScroll = state.autoScroll)
+            }
         }
+    }
+}
+
+@Composable
+private fun EmptyMessage(hasAnyLogs: Boolean, modifier: Modifier = Modifier) {
+    val message = if (hasAnyLogs) {
+        "No log lines match the current filter."
+    } else {
+        "Waiting for logs…\n\nIf the list stays empty, make sure you tapped \"Allow\" on the " +
+            "system \"access all device logs\" prompt (Android 15+)."
+    }
+    Box(modifier = modifier.padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
