@@ -1265,7 +1265,7 @@ fun LogList(entries: List<LogEntry>, autoScroll: Boolean) {
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-        items(entries, key = { it.raw.hashCode() to it.pid }) { entry ->
+        items(entries) { entry ->
             Text(
                 text = "${entry.level.code}  ${entry.tag}: ${entry.message}",
                 color = levelColor(entry.level),
@@ -1396,7 +1396,7 @@ import dev.logcatreader.model.LogEntry
 import dev.logcatreader.ui.LogScreen
 import dev.logcatreader.ui.LogViewModel
 import dev.logcatreader.ui.SetupScreen
-import dev.logcatreader.ui.theme.LogcatReaderTheme
+import dev.logcatreader.theme.LogcatReaderTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -38,6 +38,7 @@ class LogViewModel(
     private val autoScroll = MutableStateFlow(true)
     private val processes = MutableStateFlow<List<AppInfo>>(emptyList())
     private val seenPids = mutableSetOf<Int>()
+    private var started = false
 
     val uiState: StateFlow<UiState> =
         combine(entries, filter, paused, autoScroll, processes) { list, f, p, auto, procs ->
@@ -51,6 +52,8 @@ class LogViewModel(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
     fun start() {
+        if (started) return
+        started = true
         viewModelScope.launch {
             source.logLines().map(LogParser::parse).collect { entry ->
                 if (paused.value) return@collect
