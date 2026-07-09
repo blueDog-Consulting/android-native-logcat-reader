@@ -54,10 +54,7 @@ private fun LevelSelector(current: LogLevel, onPick: (LogLevel) -> Unit) {
     Box {
         OutlinedButton(onClick = { expanded = true }) { Text("Level: ${current.name}") }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            listOf(
-                LogLevel.VERBOSE, LogLevel.DEBUG, LogLevel.INFO,
-                LogLevel.WARN, LogLevel.ERROR, LogLevel.FATAL,
-            ).forEach { level ->
+            (LogLevel.entries - LogLevel.UNKNOWN).forEach { level ->
                 DropdownMenuItem(
                     text = { Text(level.name) },
                     onClick = { onPick(level); expanded = false },

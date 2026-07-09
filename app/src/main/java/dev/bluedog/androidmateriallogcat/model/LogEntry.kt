@@ -3,6 +3,11 @@
 
 package dev.bluedog.androidmateriallogcat.model
 
+/**
+ * Log severity levels, declared in ascending severity order so [ordinal] is the severity
+ * rank (VERBOSE lowest, FATAL highest). UNKNOWN is last and is treated as always-visible by
+ * [LogFilter], never as a selectable minimum level.
+ */
 enum class LogLevel(val code: Char) {
     VERBOSE('V'), DEBUG('D'), INFO('I'), WARN('W'), ERROR('E'), FATAL('F'), UNKNOWN('?');
 
