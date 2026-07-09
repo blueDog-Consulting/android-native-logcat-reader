@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "dev.logcatreader"
+    namespace = "dev.bluedog.androidmateriallogcat"
     compileSdk = 35
     defaultConfig {
-        applicationId = "dev.logcatreader"
+        applicationId = "dev.bluedog.androidmateriallogcat"
         minSdk = 35
         targetSdk = 35
         versionCode = 1

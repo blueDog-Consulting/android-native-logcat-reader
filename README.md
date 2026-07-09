@@ -10,7 +10,7 @@ Reading the full device logcat requires the `READ_LOGS` permission, which Androi
 grants to system apps or via ADB. After installing, grant it once from a computer with
 USB debugging enabled:
 
-    adb shell pm grant dev.logcatreader android.permission.READ_LOGS
+    adb shell pm grant dev.bluedog.androidmateriallogcat android.permission.READ_LOGS
 
 The grant persists across reboots until the app is uninstalled. Until it is granted, the
 app shows setup instructions instead of the log view.
