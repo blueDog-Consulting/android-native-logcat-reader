@@ -26,7 +26,7 @@ fun LogList(entries: List<LogEntry>, autoScroll: Boolean) {
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-        items(entries, key = { it.raw.hashCode() to it.pid }) { entry ->
+        items(entries) { entry ->
             Text(
                 text = "${entry.level.code}  ${entry.tag}: ${entry.message}",
                 color = levelColor(entry.level),
